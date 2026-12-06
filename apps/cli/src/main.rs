@@ -1,5 +1,6 @@
+use ar_auth::AuthService;
 use ar_camera::CameraIntrinsics;
-use ar_core::PlatformConfig;
+use ar_core::{PlatformConfig, RoleName};
 use ar_database::Database;
 use ar_export::{ExportFormat, export_mesh};
 use ar_gaussian_splat::SplatTrainConfig;
@@ -19,6 +20,7 @@ fn print_usage() {
         "AR Platform CLI (ar-cli)
 USAGE:
   ar-cli migrate
+  ar-cli create-admin <email> <username> <password>
   ar-cli models verify
   ar-cli qr generate <url> <out.png> [--svg <out.svg>] [--fg #0F172A] [--bg #FFFFFF] [--ec H] [--logo <logo.png>]
   ar-cli mesh inspect <input>
@@ -70,6 +72,43 @@ async fn main() -> anyhow::Result<()> {
                 "Database migrations & RBAC seed complete ({})",
                 cfg.database_url
             );
+        }
+        "create-admin" => {
+            let email = args
+                .get(2)
+                .ok_or_else(|| anyhow::anyhow!("missing <email>"))?
+                .trim()
+                .to_lowercase();
+            let username = args
+                .get(3)
+                .ok_or_else(|| anyhow::anyhow!("missing <username>"))?
+                .trim()
+                .to_string();
+            let password = args
+                .get(4)
+                .ok_or_else(|| anyhow::anyhow!("missing <password>"))?;
+            let db = Database::connect(&cfg.database_url, cfg.db_max_connections).await?;
+            db.migrate().await?;
+            if let Some(existing) = db.find_user_by_email(&email).await? {
+                println!(
+                    "User already exists: id={} email={} username={}",
+                    existing.id, existing.email, existing.username
+                );
+            } else if let Some(existing) = db.find_user_by_email(&username.to_lowercase()).await? {
+                println!(
+                    "User already exists: id={} email={} username={}",
+                    existing.id, existing.email, existing.username
+                );
+            } else {
+                let pw_hash = AuthService::hash_password(password)?;
+                let created = db
+                    .create_user(&email, &username, &pw_hash, &username, RoleName::Admin)
+                    .await?;
+                println!(
+                    "Created admin user: id={} email={} username={} roles={:?}",
+                    created.id, created.email, created.username, created.roles
+                );
+            }
         }
         "models" if args.get(2).map(|s| s.as_str()) == Some("verify") => {
             let registry =

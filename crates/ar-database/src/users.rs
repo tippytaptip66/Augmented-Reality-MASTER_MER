@@ -126,7 +126,7 @@ impl Database {
             self,
             pool => sqlx::query(
                 "SELECT id, email, username, password_hash, display_name, is_active, created_at
-                 FROM users WHERE email = $1 AND deleted_at IS NULL",
+                 FROM users WHERE (email = $1 OR LOWER(username) = $1) AND deleted_at IS NULL",
             )
             .bind(email)
             .fetch_optional(pool)

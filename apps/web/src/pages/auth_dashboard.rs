@@ -56,10 +56,10 @@ pub fn AuthView(ctx: AppCtx) -> impl IntoView {
                 </div>
 
                 <div class="field">
-                    <label>"Email"</label>
+                    <label>{move || if is_register.get() { "Email" } else { "Email or Username" }}</label>
                     <input
-                        type="email"
-                        placeholder="creator@example.com"
+                        type=move || if is_register.get() { "email" } else { "text" }
+                        placeholder=move || if is_register.get() { "creator@example.com" } else { "admin or creator@example.com" }
                         prop:value=move || email.get()
                         on:input=move |ev| email.set(event_target_value(&ev))
                     />

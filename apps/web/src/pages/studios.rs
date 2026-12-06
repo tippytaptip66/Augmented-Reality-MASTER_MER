@@ -104,6 +104,7 @@ pub fn UploadConvertStudio(ctx: AppCtx) -> impl IntoView {
                 match api::upload_file(p_opt, &file).await {
                     Ok(det) => {
                         ctx.last_asset_id.set(det.asset.id.clone());
+                        ctx.last_source_asset_id.set(det.asset.id.clone());
                         ctx.banner.set(format!(
                             "Uploaded {} ({})",
                             det.asset.filename, det.asset.id
@@ -225,26 +226,52 @@ pub fn ImageAndCaptureStudio(ctx: AppCtx) -> impl IntoView {
         let pid = ctx.selected_project_id.get_untracked();
         spawn_local(async move {
             let mut ids = Vec::new();
+            let mut errs = Vec::new();
             for f in files {
                 let p_opt = if pid.is_empty() {
                     None
                 } else {
                     Some(pid.as_str())
                 };
-                if let Ok(det) = api::upload_file(p_opt, &f).await {
-                    ctx.last_asset_id.set(det.asset.id.clone());
-                    ids.push(det.asset.id);
+                match api::upload_file(p_opt, &f).await {
+                    Ok(det) => {
+                        ctx.last_asset_id.set(det.asset.id.clone());
+                        ctx.last_source_asset_id.set(det.asset.id.clone());
+                        ctx.banner.set(format!(
+                            "Uploaded {} ({})",
+                            det.asset.filename, det.asset.id
+                        ));
+                        ids.push(det.asset.id);
+                    }
+                    Err(e) => errs.push(format!("{}: {e}", f.name())),
                 }
             }
             if !ids.is_empty() {
-                job_log.set(format!("Uploaded {} asset(s): {:?}", ids.len(), ids));
-                uploaded_ids.set(ids);
+                uploaded_ids.set(ids.clone());
+                let mut msg = format!("Uploaded {} source asset(s): {:?}", ids.len(), ids);
+                if !errs.is_empty() {
+                    msg.push_str(&format!("\nUpload errors: {}", errs.join("; ")));
+                }
+                job_log.set(msg);
+            } else if !errs.is_empty() {
+                let err_msg = format!("Upload failed: {}", errs.join("; "));
+                ctx.banner.set(err_msg.clone());
+                job_log.set(err_msg);
             }
         });
     };
 
     let run_single = move |endpoint: &'static str| {
-        let aid = ctx.last_asset_id.get_untracked();
+        let aid = uploaded_ids
+            .get_untracked()
+            .into_iter()
+            .next()
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| ctx.last_source_asset_id.get_untracked());
+        if aid.is_empty() {
+            job_log.set("Upload an image or video first.".to_string());
+            return;
+        }
         let pid = ctx.selected_project_id.get_untracked();
         let vox = voxel_res.get_untracked().parse::<u64>().unwrap_or(48);
         let pr = prompt.get_untracked();
@@ -263,7 +290,17 @@ pub fn ImageAndCaptureStudio(ctx: AppCtx) -> impl IntoView {
     };
 
     let run_multi = move |endpoint: &'static str| {
-        let ids = uploaded_ids.get_untracked();
+        let mut ids = uploaded_ids.get_untracked();
+        if ids.is_empty() {
+            let src = ctx.last_source_asset_id.get_untracked();
+            if !src.is_empty() {
+                ids.push(src);
+            }
+        }
+        if ids.is_empty() {
+            job_log.set("Upload 2+ images (or a mesh/SPZ for 3DGS) first.".to_string());
+            return;
+        }
         let pid = ctx.selected_project_id.get_untracked();
         spawn_local(async move {
             let payload = serde_json::json!({
@@ -284,6 +321,20 @@ pub fn ImageAndCaptureStudio(ctx: AppCtx) -> impl IntoView {
                 <div class="dropzone">
                     <p>"Upload 1 image, multiple overlapping photos, or an MP4/MOV video"</p>
                     <input type="file" multiple=true on:change=on_multi_upload />
+                </div>
+                <div class="field">
+                    <label>"Active Source Asset ID"</label>
+                    <input type="text" prop:value=move || {
+                        uploaded_ids.get().into_iter().next().unwrap_or_else(|| ctx.last_source_asset_id.get())
+                    } on:input=move |e| {
+                        let v = event_target_value(&e);
+                        ctx.last_source_asset_id.set(v.clone());
+                        if v.is_empty() {
+                            uploaded_ids.set(Vec::new());
+                        } else {
+                            uploaded_ids.set(vec![v]);
+                        }
+                    } />
                 </div>
                 <div class="field">
                     <label>"Image-to-3D Voxel Resolution"</label>
@@ -330,6 +381,7 @@ pub fn Generators3dStudio(ctx: AppCtx) -> impl IntoView {
                 match api::upload_file(p_opt, &f).await {
                     Ok(d) => {
                         ctx.last_asset_id.set(d.asset.id.clone());
+                        ctx.last_source_asset_id.set(d.asset.id.clone());
                         job_log.set(format!("Ready asset {} ({})", d.asset.id, d.asset.filename));
                     }
                     Err(e) => job_log.set(e),
@@ -353,7 +405,15 @@ pub fn Generators3dStudio(ctx: AppCtx) -> impl IntoView {
 
     let trigger = move |endpoint: &'static str| {
         let pid = ctx.selected_project_id.get_untracked();
-        let aid = ctx.last_asset_id.get_untracked();
+        let aid = ctx.last_source_asset_id.get_untracked();
+        let requires_asset = matches!(
+            endpoint,
+            "/api/v1/generate/logo" | "/api/v1/generate/photo" | "/api/v1/generate/portal"
+        );
+        if requires_asset && aid.is_empty() {
+            job_log.set("Upload an SVG or image asset first.".to_string());
+            return;
+        }
         let t = text_val.get_untracked();
         let col = color_hex.get_untracked();
         let d = depth_val.get_untracked().parse::<f32>().unwrap_or(0.2);
@@ -361,7 +421,7 @@ pub fn Generators3dStudio(ctx: AppCtx) -> impl IntoView {
         spawn_local(async move {
             let payload = serde_json::json!({
                 "project_id": if pid.is_empty() { serde_json::Value::Null } else { pid.into() },
-                "asset_id": aid,
+                "asset_id": if aid.is_empty() { serde_json::Value::Null } else { aid.into() },
                 "text": t,
                 "color_hex": col,
                 "depth": d,

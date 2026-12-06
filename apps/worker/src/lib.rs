@@ -198,6 +198,20 @@ async fn load_user_asset_bytes(
     Ok((asset, data))
 }
 
+fn ensure_asset_kind(
+    asset: &AssetRecord,
+    allowed_kinds: &[&str],
+    expected_desc: &str,
+) -> ArResult<()> {
+    if allowed_kinds.iter().any(|k| *k == asset.asset_kind) {
+        return Ok(());
+    }
+    Err(ArError::UnsupportedMediaType(format!(
+        "asset '{}' ({}) has type '{}', expected {}",
+        asset.filename, asset.id, asset.asset_kind, expected_desc
+    )))
+}
+
 /// Build an anatomical face-filter visor/mask mesh anchored around nose-bridge/inter-pupillary origin.
 fn generate_face_filter_mesh(
     name: &str,
@@ -338,6 +352,11 @@ pub async fn execute_job(
                 .ok_or_else(|| ArError::Validation("missing 'asset_id'".into()))?;
             let (asset, bytes) =
                 load_user_asset_bytes(db, storage, &asset_id, &job.owner_id).await?;
+            ensure_asset_kind(
+                &asset,
+                &["image", "vector"],
+                "an SVG or image (PNG/JPEG/WebP)",
+            )?;
             broker
                 .report_progress(
                     &job.id,
@@ -380,7 +399,9 @@ pub async fn execute_job(
         "photo" | "ar_photo" => {
             let asset_id = payload_str("asset_id")
                 .ok_or_else(|| ArError::Validation("missing 'asset_id'".into()))?;
-            let (_, bytes) = load_user_asset_bytes(db, storage, &asset_id, &job.owner_id).await?;
+            let (asset, bytes) =
+                load_user_asset_bytes(db, storage, &asset_id, &job.owner_id).await?;
+            ensure_asset_kind(&asset, &["image"], "an image (PNG/JPEG/WebP)")?;
             broker
                 .report_progress(
                     &job.id,
@@ -412,7 +433,13 @@ pub async fn execute_job(
         "portal" | "ar_portal" => {
             let asset_id = payload_str("asset_id")
                 .ok_or_else(|| ArError::Validation("missing 'asset_id'".into()))?;
-            let (_, bytes) = load_user_asset_bytes(db, storage, &asset_id, &job.owner_id).await?;
+            let (asset, bytes) =
+                load_user_asset_bytes(db, storage, &asset_id, &job.owner_id).await?;
+            ensure_asset_kind(
+                &asset,
+                &["image"],
+                "an equirectangular image (PNG/JPEG/WebP)",
+            )?;
             broker
                 .report_progress(
                     &job.id,
@@ -485,7 +512,9 @@ pub async fn execute_job(
         "image_to_3d" | "ai_3d" => {
             let asset_id = payload_str("asset_id")
                 .ok_or_else(|| ArError::Validation("missing 'asset_id'".into()))?;
-            let (_, bytes) = load_user_asset_bytes(db, storage, &asset_id, &job.owner_id).await?;
+            let (asset, bytes) =
+                load_user_asset_bytes(db, storage, &asset_id, &job.owner_id).await?;
+            ensure_asset_kind(&asset, &["image"], "an image (PNG/JPEG/WebP)")?;
             broker
                 .report_progress(
                     &job.id,
@@ -566,7 +595,8 @@ pub async fn execute_job(
             let mut views = Vec::with_capacity(asset_ids.len());
             for (idx, aid) in asset_ids.iter().enumerate() {
                 check_cancelled(db, broker, &job.id).await?;
-                let (_, bytes) = load_user_asset_bytes(db, storage, aid, &job.owner_id).await?;
+                let (asset, bytes) = load_user_asset_bytes(db, storage, aid, &job.owner_id).await?;
+                ensure_asset_kind(&asset, &["image"], "an image (PNG/JPEG/WebP)")?;
                 let dyn_img = image::load_from_memory(&bytes).map_err(|e| {
                     ArError::UnsupportedMediaType(format!("image decode failed: {e}"))
                 })?;
@@ -633,6 +663,7 @@ pub async fn execute_job(
                 .ok_or_else(|| ArError::Validation("missing 'asset_id'".into()))?;
             let (asset, bytes) =
                 load_user_asset_bytes(db, storage, &asset_id, &job.owner_id).await?;
+            ensure_asset_kind(&asset, &["video"], "a video (MP4/MOV)")?;
             let session_id = db
                 .create_reconstruction_session(&job.id, &job.owner_id, "video_to_3d")
                 .await?;
@@ -797,7 +828,8 @@ pub async fn execute_job(
             let mut views = Vec::with_capacity(asset_ids.len());
             for (idx, aid) in asset_ids.iter().enumerate() {
                 check_cancelled(db, broker, &job.id).await?;
-                let (_, bytes) = load_user_asset_bytes(db, storage, aid, &job.owner_id).await?;
+                let (asset, bytes) = load_user_asset_bytes(db, storage, aid, &job.owner_id).await?;
+                ensure_asset_kind(&asset, &["image"], "an image (PNG/JPEG/WebP)")?;
                 let img = image::load_from_memory(&bytes)
                     .map_err(|e| ArError::UnsupportedMediaType(e.to_string()))?;
                 let resized = if img.width() > 512 {
@@ -977,7 +1009,9 @@ pub async fn execute_job(
             let asset_id = payload_str("asset_id")
                 .ok_or_else(|| ArError::Validation("missing 'asset_id'".into()))?;
             let prompt = payload_str("prompt");
-            let (_, bytes) = load_user_asset_bytes(db, storage, &asset_id, &job.owner_id).await?;
+            let (asset, bytes) =
+                load_user_asset_bytes(db, storage, &asset_id, &job.owner_id).await?;
+            ensure_asset_kind(&asset, &["image"], "an image (PNG/JPEG/WebP)")?;
             broker
                 .report_progress(
                     &job.id,
@@ -1087,4 +1121,40 @@ pub async fn run_worker_loop(
         }
     }
     info!(%worker_id, "AR worker loop stopped");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ensure_asset_kind;
+    use ar_core::AssetRecord;
+    use chrono::Utc;
+
+    fn sample_asset(filename: &str, asset_kind: &str) -> AssetRecord {
+        AssetRecord {
+            id: "asset-1".to_string(),
+            owner_id: "user-1".to_string(),
+            project_id: None,
+            filename: filename.to_string(),
+            asset_kind: asset_kind.to_string(),
+            mime_type: "application/octet-stream".to_string(),
+            sha256: "0".repeat(64),
+            byte_size: 128,
+            storage_key: "objects/00/test".to_string(),
+            status: "ready".to_string(),
+            created_at: Utc::now(),
+        }
+    }
+
+    #[test]
+    fn ensure_asset_kind_rejects_model_for_image_pipeline() {
+        let model = sample_asset("image_to_3d.glb", "model_3d");
+        let err = ensure_asset_kind(&model, &["image"], "an image (PNG/JPEG/WebP)")
+            .expect_err("model_3d should be rejected by image pipeline");
+        let msg = err.to_string();
+        assert!(msg.contains("image_to_3d.glb"));
+        assert!(msg.contains("model_3d"));
+
+        let img = sample_asset("photo.png", "image");
+        ensure_asset_kind(&img, &["image"], "an image (PNG/JPEG/WebP)").unwrap();
+    }
 }
