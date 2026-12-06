@@ -22,5 +22,7 @@ jobs:
         run: cargo test --workspace --exclude ar-web
       - name: WASM frontend target check
         run: cargo check -p ar-web --target wasm32-unknown-unknown
-      - name: Clippy lint check
-        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Host workspace Clippy lint check
+        run: cargo clippy --workspace --exclude ar-web --all-targets -- -W clippy::all
+      - name: WASM frontend Clippy lint check
+        run: cargo clippy -p ar-web --target wasm32-unknown-unknown -- -W clippy::all

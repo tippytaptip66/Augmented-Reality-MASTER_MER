@@ -63,7 +63,7 @@ pub struct SfmReconstruction {
 /// Evaluate image sharpness, exposure, and feature texture richness before SfM matching.
 pub fn assess_image_quality(
     index: usize,
-    img: &DynamicImage,
+    _img: &DynamicImage,
     gray: &GrayImageF32,
     min_blur_score: f64,
     min_keypoints: usize,

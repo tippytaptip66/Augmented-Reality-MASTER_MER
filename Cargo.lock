@@ -728,7 +728,6 @@ dependencies = [
  "ar-math",
  "ar-mesh",
  "ar-renderer",
- "ar-vision",
  "ar-webxr",
  "console_error_panic_hook",
  "glam 0.33.12",

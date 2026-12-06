@@ -64,8 +64,8 @@ Summary of observed implementation classes:
   - **Single-Image-to-3D**: Watertight `Depth-SDF + Naive Surface Nets + QEM -> GLB/USDZ` geometric baseline with optional ONNX Runtime depth/segmentation inference when external weights are provided in `models/`. No generative 3D diffusion/LRM weights are bundled.
   - **3D Gaussian Splatting**: Pure-Rust differentiable splat initialization, CPU Adam optimization, clone/split/prune densification, PLY/SPZ I/O, and WGSL shaders; no custom CUDA kernels bundled.
   - **AR Face Filters**: Rigid Umeyama/Kabsch 3D landmark fitting (`ar-tracking`) + optional ONNX session runner; external browser/ONNX facial landmark model weights required for live webcam landmark inference.
-  - **Monocular Visual SLAM (`ar-slam`)**: Experimental SE(3) tracking & local bundle adjustment (recovering translation up to unknown monocular scale; 0 unit tests).
-- **Partially Implemented / External Tool Adapters**: Multi-view dense meshing (`ar-mvs`, compiles cleanly, 0 standalone unit tests), optional external `colmap` and `ffmpeg` CLI adapters (image sequences work natively without them), Leptos WASM dashboard & editor (compiles cleanly for `wasm32-unknown-unknown`, not driven in a headless browser test), and mobile browser AR video playback.
+  - **Monocular Visual SLAM (`ar-slam`)**: Experimental SE(3) tracking & local bundle adjustment (init/reset unit-tested; recovers translation up to unknown monocular scale).
+- **Partially Implemented / External Tool Adapters**: Multi-view photogrammetry (`ar-sfm` + `ar-mvs` + `ar-texture` unit-tested; optional external `colmap` and `ffmpeg` CLI adapters, while image sequences work natively without them), Leptos WASM dashboard & editor (compiles cleanly for `wasm32-unknown-unknown`, not driven in a headless browser test), and mobile browser AR video playback.
 
 ---
 

@@ -277,3 +277,82 @@ fn nearest_point_color(pts: &[DensePoint], p: Vec3) -> [u8; 3] {
         .map(|pt| pt.color_rgb)
         .unwrap_or([200, 200, 200])
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ar_camera::CameraIntrinsics;
+    use ar_math::Se3;
+    use ar_sfm::{RegisteredCamera, SparsePoint};
+    use ar_vision::GrayImageF32;
+    use image::{DynamicImage, Rgb, RgbImage};
+
+    #[test]
+    fn dense_mvs_validates_inputs_and_extracts_surface_mesh() {
+        let empty = SfmReconstruction {
+            cameras: vec![],
+            points: vec![],
+            quality_reports: vec![],
+            mean_reprojection_error_px: 0.0,
+            diagnostics: vec![],
+        };
+        assert!(run_dense_mvs(&[], &empty, 20).is_err());
+
+        let intrinsics = CameraIntrinsics::from_fov(64, 48, 60.0);
+        let mk_view = |id: usize, shift: u32| {
+            let rgb = RgbImage::from_fn(64, 48, |x, y| {
+                let b = ((x + shift) / 6 + y / 6) % 2 == 0;
+                if b {
+                    Rgb([220, 140, 90])
+                } else {
+                    Rgb([40, 50, 70])
+                }
+            });
+            let dyn_img = DynamicImage::ImageRgb8(rgb);
+            let gray = GrayImageF32::from_dynamic(&dyn_img);
+            InputView {
+                id,
+                image: dyn_img,
+                gray,
+                intrinsics,
+            }
+        };
+
+        let views = vec![mk_view(0, 0), mk_view(1, 3)];
+        let pts: Vec<SparsePoint> = (0..12)
+            .map(|i| SparsePoint {
+                position: [
+                    ((i % 4) as f32 - 1.5) * 0.2,
+                    ((i / 4) as f32 - 1.0) * 0.2,
+                    2.0,
+                ],
+                color_rgb: [200, 120, 80],
+                track_len: 2,
+                error_px: 0.5,
+            })
+            .collect();
+        let sfm = SfmReconstruction {
+            cameras: vec![
+                RegisteredCamera {
+                    view_id: 0,
+                    intrinsics,
+                    world_to_cam: Se3::identity(),
+                },
+                RegisteredCamera {
+                    view_id: 1,
+                    intrinsics,
+                    world_to_cam: Se3::new(ar_math::So3::identity(), Vec3::new(-0.15, 0.0, 0.0)),
+                },
+            ],
+            points: pts,
+            quality_reports: vec![],
+            mean_reprojection_error_px: 0.5,
+            diagnostics: vec![],
+        };
+
+        let dense = run_dense_mvs(&views, &sfm, 20).unwrap();
+        assert!(!dense.points.is_empty());
+        assert!(!dense.mesh.vertices.is_empty());
+        assert!(!dense.mesh.indices.is_empty());
+    }
+}

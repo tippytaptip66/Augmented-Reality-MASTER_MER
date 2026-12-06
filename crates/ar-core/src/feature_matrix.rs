@@ -79,7 +79,7 @@ pub fn default_feature_matrix() -> Vec<FeatureParityEntry> {
             "Multi-image photogrammetry",
             "ar-sfm/ar-mvs",
             FeatureStatus::PartiallyImplemented,
-            "SfM/texture tested; ar-mvs 0 unit tests; optional COLMAP",
+            "SfM, dense MVS, texture & keyframe tests pass; optional COLMAP",
         ),
         entry(
             7,
@@ -177,7 +177,7 @@ pub fn default_feature_matrix() -> Vec<FeatureParityEntry> {
             "Spatial object placement",
             "ar-webxr/ar-slam",
             FeatureStatus::PartiallyImplemented,
-            "WebXR/Quick Look/Scene Viewer + plane RANSAC + Rapier tested; SLAM experimental",
+            "WebXR/Quick Look/Scene Viewer, plane RANSAC, Rapier & SLAM init tested; monocular scale",
         ),
         entry(
             21,

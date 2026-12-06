@@ -31,13 +31,13 @@ Command executed:
 cargo bench -p ar-benchmarks --bench ar_benchmarks -- --sample-size 20 --warm-up-time 1 --measurement-time 2
 ```
 
-> All rows below report exact `[low median high]` Criterion measurements captured directly from the tool output on release (`--profile bench`) optimization (`target(s) in 4.64s`):
+> All rows below report exact `[low median high]` Criterion measurements captured directly from the tool output on release (`--profile bench`) optimization (`target(s) in 20.40s`):
 
 | Benchmark | Configuration | Low | Median | High | Throughput / Notes |
 |---|---|---|---|---|---|
-| `qr_generate_and_decode_png` | 20 samples, 210 iters | `12.982 ms` | **`13.069 ms`** | `13.176 ms` | Full EC-H raster render + `rqrr` verification (~76.5 ops/s) |
-| `ar_text_mesh_and_glb_usdz` | 20 samples, 420 iters | `5.2307 ms` | **`5.5880 ms`** | `5.8672 ms` | End-to-end text geometry + binary GLB + uncompressed USDZ (~179 ops/s) |
-| `mesh_qem_simplify_50pct` | 20 samples, 630 iters | `4.1596 ms` | **`4.2249 ms`** | `4.2928 ms` | QEM edge-collapse decimation (~237 ops/s) |
-| `vision_extract_orb_320x240` | 20 samples, 420 iters | `5.6072 ms` | **`5.6612 ms`** | `5.7249 ms` | Up to 500 ORB keypoints + descriptors (~177 fps CPU) |
-| `gaussian_splat_1iter_64x48` | 20 samples, 5880 iters | `342.58 µs` | **`345.51 µs`** | `348.56 µs` | Single forward/backward Adam training step (~2,894 steps/s on CPU) |
+| `qr_generate_and_decode_png` | 20 samples, 210 iters | `12.003 ms` | **`12.081 ms`** | `12.171 ms` | Full EC-H raster render + `rqrr` verification (~82.8 ops/s) |
+| `ar_text_mesh_and_glb_usdz` | 20 samples, 420 iters | `5.3700 ms` | **`5.4279 ms`** | `5.5061 ms` | End-to-end text geometry + binary GLB + uncompressed USDZ (~184 ops/s) |
+| `mesh_qem_simplify_50pct` | 20 samples, 630 iters | `3.3866 ms` | **`3.4620 ms`** | `3.5388 ms` | QEM edge-collapse decimation (~289 ops/s) |
+| `vision_extract_orb_320x240` | 20 samples, 420 iters | `5.3729 ms` | **`5.4220 ms`** | `5.4960 ms` | Up to 500 ORB keypoints + descriptors (~184 fps CPU) |
+| `gaussian_splat_1iter_64x48` | 20 samples, 5670 iters | `348.89 µs` | **`351.98 µs`** | `355.79 µs` | Single forward/backward Adam training step (~2,841 steps/s on CPU) |
 | NVIDIA CUDA / TensorRT Inference | Discrete NVIDIA GPU | — | — | — | *Blocked by hardware on Windows host (no discrete CUDA GPU)* |

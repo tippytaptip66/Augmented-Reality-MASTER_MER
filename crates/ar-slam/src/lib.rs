@@ -618,3 +618,48 @@ fn normalized_proj(pose: &Se3) -> na::Matrix3x4<f64> {
     p.column_mut(3).copy_from(&t);
     p
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn textured_frame(w: u32, h: u32, dx: i32) -> GrayImageF32 {
+        let mut data = vec![0.1_f32; (w * h) as usize];
+        for y in 0..h {
+            for x in 0..w {
+                let sx = x as i32 + dx;
+                let cell = ((sx.div_euclid(14)) * 7 + (y as i32 / 14) * 13) % 5;
+                let rx = sx.rem_euclid(14);
+                let ry = (y as i32) % 14;
+                if rx < 5 && ry < 5 && cell != 0 {
+                    data[(y * w + x) as usize] = 0.92;
+                }
+            }
+        }
+        GrayImageF32 {
+            width: w,
+            height: h,
+            data,
+        }
+    }
+
+    #[test]
+    fn slam_initializes_from_parallax_and_resets_cleanly() {
+        let intrinsics = CameraIntrinsics::from_fov(160, 120, 60.0);
+        let mut engine = VisualSlamEngine::new(intrinsics);
+        let f1 = textured_frame(160, 120, 0);
+        let out1 = engine.process_frame(&f1);
+        assert_eq!(out1.state, SlamTrackingState::Uninitialized);
+        assert!(out1.pose_world_to_cam.translation.is_finite());
+
+        let f2 = textured_frame(160, 120, 8);
+        let out2 = engine.process_frame(&f2);
+        assert!(!out2.scale_is_metric);
+        assert!(out2.pose_world_to_cam.translation.is_finite());
+
+        engine.reset();
+        assert_eq!(engine.state, SlamTrackingState::Uninitialized);
+        assert!(engine.keyframes.is_empty());
+        assert!(engine.map_points.is_empty());
+    }
+}
