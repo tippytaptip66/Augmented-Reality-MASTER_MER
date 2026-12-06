@@ -72,7 +72,7 @@ Summary of observed implementation classes:
 ## Quick Start (Local Development)
 
 ### Prerequisites
-- Rust toolchain `1.100.0` (`rustup target add wasm32-unknown-unknown` per [rust-toolchain.toml](rust-toolchain.toml))
+- Rust stable toolchain (`rustc >= 1.100.1` with `rustfmt`, `clippy`, and `wasm32-unknown-unknown` target per [rust-toolchain.toml](rust-toolchain.toml))
 - MSVC / C++ build tools on Windows or `build-essential` / `pkg-config` on Linux
 
 ### 1. Run the API Server with Embedded Worker (SQLite + Local Storage)
