@@ -1,0 +1,106 @@
+{
+  "models": [
+    {
+      "name": "u2netp-salient-seg",
+      "version": "1.0.0",
+      "architecture": "U2-Net-P Nested Residual U-Net",
+      "task": "segmentation",
+      "license": "Apache-2.0",
+      "source_repo": "https://github.com/xuebinqin/U-2-Net",
+      "relative_path": "segmentation/u2netp.onnx",
+      "weights_sha256": "UNSET_LOCAL_VERIFY_BEFORE_INSTALL",
+      "input_shape": [1, 3, 320, 320],
+      "output_shape": [1, 1, 320, 320],
+      "dtype": "f32",
+      "normalization": {
+        "mean": [0.485, 0.456, 0.406],
+        "std": [0.229, 0.224, 0.225],
+        "range": [0.0, 1.0]
+      },
+      "runtime": "ort",
+      "supported_providers": ["cpu", "directml", "cuda", "coreml"],
+      "min_ram_mb": 512,
+      "min_vram_mb": 0,
+      "known_limitations": [
+        "Background colors close to foreground subject can bleed at edges.",
+        "Assumes central salient foreground object."
+      ]
+    },
+    {
+      "name": "depth-anything-v2-small",
+      "version": "2.0.0",
+      "architecture": "DINOv2-ViT-S/14 + DPT Decoder",
+      "task": "depth_estimation",
+      "license": "Apache-2.0",
+      "source_repo": "https://github.com/DepthAnything/Depth-Anything-V2",
+      "relative_path": "depth/depth_anything_v2_vits.safetensors",
+      "weights_sha256": "UNSET_LOCAL_VERIFY_BEFORE_INSTALL",
+      "input_shape": [1, 3, 518, 518],
+      "output_shape": [1, 1, 518, 518],
+      "dtype": "f32",
+      "normalization": {
+        "mean": [0.485, 0.456, 0.406],
+        "std": [0.229, 0.224, 0.225],
+        "range": [0.0, 1.0]
+      },
+      "runtime": "candle",
+      "supported_providers": ["cpu", "cuda", "metal"],
+      "min_ram_mb": 2048,
+      "min_vram_mb": 1024,
+      "known_limitations": [
+        "Produces affine-invariant relative inverse depth; never interpret as metric distance without scale calibration."
+      ]
+    },
+    {
+      "name": "triposr-base",
+      "version": "1.0.0",
+      "architecture": "DINO-ViT-B/16 + Triplane LRM Transformer + NeRF MLP",
+      "task": "image_to_3d",
+      "license": "MIT",
+      "source_repo": "https://github.com/VAST-AI-Research/TripoSR",
+      "relative_path": "reconstruction/triposr.onnx",
+      "weights_sha256": "UNSET_LOCAL_VERIFY_BEFORE_INSTALL",
+      "input_shape": [1, 3, 512, 512],
+      "output_shape": [1, 3, 40, 64, 64],
+      "dtype": "f32",
+      "normalization": {
+        "mean": [0.5, 0.5, 0.5],
+        "std": [0.5, 0.5, 0.5],
+        "range": [0.0, 1.0]
+      },
+      "runtime": "ort",
+      "supported_providers": ["cpu", "directml", "cuda"],
+      "min_ram_mb": 8192,
+      "min_vram_mb": 6144,
+      "known_limitations": [
+        "Occluded rear-view geometry is hallucinated from learned priors and not guaranteed accurate.",
+        "Requires offline PyTorch-to-ONNX export via scripts/export_models.py."
+      ]
+    },
+    {
+      "name": "facelandmarker-lite",
+      "version": "1.0.0",
+      "architecture": "BlazeFace + 478-Point FaceMesh Regression CNN",
+      "task": "face_tracking",
+      "license": "Apache-2.0",
+      "source_repo": "https://github.com/google-ai-edge/mediapipe",
+      "relative_path": "face-tracking/face_landmark.onnx",
+      "weights_sha256": "UNSET_LOCAL_VERIFY_BEFORE_INSTALL",
+      "input_shape": [1, 3, 192, 192],
+      "output_shape": [1, 1434],
+      "dtype": "f32",
+      "normalization": {
+        "mean": [0.0, 0.0, 0.0],
+        "std": [1.0, 1.0, 1.0],
+        "range": [0.0, 1.0]
+      },
+      "runtime": "ort",
+      "supported_providers": ["cpu", "directml"],
+      "min_ram_mb": 256,
+      "min_vram_mb": 0,
+      "known_limitations": [
+        "Accuracy degrades past +/-45 degrees yaw occlusion."
+      ]
+    }
+  ]
+}

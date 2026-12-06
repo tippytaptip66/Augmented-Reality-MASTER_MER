@@ -1,0 +1,36 @@
+[package]
+name = "ar-worker"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ar-core = { workspace = true }
+ar-database = { workspace = true }
+ar-storage = { workspace = true }
+ar-jobs = { workspace = true }
+ar-math = { workspace = true }
+ar-camera = { workspace = true }
+ar-vision = { workspace = true }
+ar-sfm = { workspace = true }
+ar-mvs = { workspace = true }
+ar-reconstruction = { workspace = true }
+ar-segmentation = { workspace = true }
+ar-inference = { workspace = true }
+ar-image-to-3d = { workspace = true }
+ar-gaussian-splat = { workspace = true }
+ar-mesh = { workspace = true }
+ar-texture = { workspace = true }
+ar-export = { workspace = true }
+ar-tracking = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+image = { workspace = true }
+bytes = { workspace = true }

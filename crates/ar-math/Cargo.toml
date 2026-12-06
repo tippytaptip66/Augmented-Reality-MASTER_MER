@@ -1,0 +1,16 @@
+[package]
+name = "ar-math"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ar-core = { workspace = true }
+glam = { workspace = true }
+nalgebra = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+bytemuck = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }

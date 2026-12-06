@@ -1,0 +1,182 @@
+[workspace]
+resolver = "2"
+members = [
+    "apps/api",
+    "apps/web",
+    "apps/worker",
+    "apps/cli",
+    "crates/ar-core",
+    "crates/ar-auth",
+    "crates/ar-database",
+    "crates/ar-storage",
+    "crates/ar-jobs",
+    "crates/ar-math",
+    "crates/ar-camera",
+    "crates/ar-vision",
+    "crates/ar-slam",
+    "crates/ar-tracking",
+    "crates/ar-sfm",
+    "crates/ar-mvs",
+    "crates/ar-reconstruction",
+    "crates/ar-segmentation",
+    "crates/ar-inference",
+    "crates/ar-image-to-3d",
+    "crates/ar-gaussian-splat",
+    "crates/ar-mesh",
+    "crates/ar-texture",
+    "crates/ar-renderer",
+    "crates/ar-webxr",
+    "crates/ar-physics",
+    "crates/ar-export",
+    "crates/ar-qrcode",
+    "crates/ar-analytics",
+    "benchmarks",
+    "tests",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+authors = ["AR Platform Contributors"]
+repository = "https://github.com/tippytaptip66/Augmented-Reality-MASTER_MER"
+
+[workspace.lints.rust]
+unsafe_code = "warn"
+
+[workspace.lints.clippy]
+all = "warn"
+
+[workspace.dependencies]
+# Core & Async
+anyhow = "1.0.105"
+thiserror = "2.0.21"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.145"
+uuid = { version = "1.29.3", features = ["v4", "v5", "v7", "serde", "js"] }
+chrono = { version = "0.4.45", features = ["serde"] }
+bytes = "1.12.2"
+futures = "0.3.34"
+async-stream = "0.3.6"
+async-trait = "0.1.92"
+tokio = { version = "1.54.1", features = ["full"] }
+tokio-util = { version = "0.7.20", features = ["io"] }
+rayon = "1.12.0"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
+dashmap = "6.1.0"
+bytemuck = { version = "1.25.2", features = ["derive"] }
+
+# Web Backend & OpenAPI
+axum = { version = "0.8.9", features = ["multipart", "ws"] }
+tower = { version = "0.5.3", features = ["util", "timeout", "limit"] }
+tower-http = { version = "0.7.1", features = ["cors", "trace", "limit", "fs", "set-header"] }
+utoipa = { version = "6.0.0", features = ["axum_extras", "chrono", "uuid"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls"] }
+
+# Database, Cache, Object Storage
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "sqlite", "macros", "chrono", "uuid", "migrate"] }
+redis = { version = "1.8.3", features = ["tokio-comp", "connection-manager"] }
+object_store = { version = "0.14.2", features = ["aws"] }
+
+# Security & Crypto
+argon2 = "0.5.3"
+jsonwebtoken = { version = "12.0.0", features = ["rust_crypto"] }
+sha2 = "0.10.9"
+hmac = "0.12.1"
+hex = "0.4.3"
+base64 = "0.22.1"
+subtle = "2.6.1"
+rand = "0.8.5"
+zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
+
+# Frontend Leptos WASM
+leptos = { version = "0.8.23" }
+wasm-bindgen = "0.2.130"
+wasm-bindgen-futures = "0.4.58"
+js-sys = "0.3.85"
+web-sys = { version = "0.3.107", features = [
+    "Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement",
+    "HtmlInputElement", "HtmlVideoElement", "Navigator", "MediaDevices",
+    "MediaStream", "MediaStreamConstraints", "CanvasRenderingContext2d",
+    "ImageData", "Storage", "Location", "File", "FileList", "FormData",
+    "XmlHttpRequest", "ProgressEvent", "Event", "MouseEvent", "WheelEvent",
+    "TouchEvent", "TouchList", "Touch", "XrSystem", "XrSession", "XrSessionInit",
+    "XrSessionMode", "XrRenderState", "XrRenderStateInit", "XrReferenceSpace",
+    "XrReferenceSpaceType", "XrSpace", "XrViewerPose", "XrPose", "XrRigidTransform",
+    "XrView", "XrFrame", "XrWebGlLayer", "XrWebGlLayerInit", "WebGl2RenderingContext", "console"
+] }
+gloo = { version = "0.13.0", features = ["net", "timers", "storage", "futures"] }
+console_error_panic_hook = "0.1.7"
+
+# Math, Physics & 3D Graphics
+glam = { version = "0.33.12", features = ["serde", "bytemuck"] }
+nalgebra = { version = "0.35.0", features = ["serde-serialize"] }
+rapier3d = { version = "0.36.1", features = ["serde-serialize"] }
+wgpu = "30.0.2"
+wgpu-3dgs-viewer = "0.8.0"
+spz = "0.0.6"
+bevy = { version = "0.20.1", default-features = false }
+pollster = "1.0.3"
+raw-window-handle = "0.6.2"
+
+# Geometry, Formats, Fonts & Vectors
+gltf = "1.4.1"
+tobj = "4.0.5"
+stl_io = "0.11.1"
+ply-rs = "0.1.3"
+meshopt = "0.7.0"
+ttf-parser = "0.25.1"
+lyon = "1.0.19"
+earcutr = "0.5.0"
+usvg = "0.50.0"
+resvg = "0.50.0"
+roxmltree = "0.21.2"
+
+# Computer Vision & AI Inference
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
+kornia-image = "0.2.0"
+kornia-imgproc = "0.2.0"
+kornia-3d = "0.2.0"
+kornia-io = "0.2.0"
+ndarray = "0.17.2"
+safetensors = "0.8.0"
+burn = { version = "0.22.1", default-features = false, features = ["ndarray", "wgpu"] }
+candle-core = "0.11.1"
+candle-nn = "0.11.1"
+candle-transformers = "0.11.1"
+ort = { version = "2.0.0-rc.15", default-features = false, features = ["load-dynamic", "ndarray"] }
+
+# QR Codes, Metrics, Testing & Benchmarks
+qrcode = { version = "0.15.0", features = ["svg", "image"] }
+rqrr = "0.11.0"
+metrics = "0.25.1"
+proptest = "1.12.0"
+criterion = { version = "0.8.2", features = ["html_reports"] }
+
+# Internal Workspace Crates
+ar-core = { path = "crates/ar-core" }
+ar-auth = { path = "crates/ar-auth" }
+ar-database = { path = "crates/ar-database" }
+ar-storage = { path = "crates/ar-storage" }
+ar-jobs = { path = "crates/ar-jobs" }
+ar-math = { path = "crates/ar-math" }
+ar-camera = { path = "crates/ar-camera" }
+ar-vision = { path = "crates/ar-vision" }
+ar-slam = { path = "crates/ar-slam" }
+ar-tracking = { path = "crates/ar-tracking" }
+ar-sfm = { path = "crates/ar-sfm" }
+ar-mvs = { path = "crates/ar-mvs" }
+ar-reconstruction = { path = "crates/ar-reconstruction" }
+ar-segmentation = { path = "crates/ar-segmentation" }
+ar-inference = { path = "crates/ar-inference" }
+ar-image-to-3d = { path = "crates/ar-image-to-3d" }
+ar-gaussian-splat = { path = "crates/ar-gaussian-splat" }
+ar-mesh = { path = "crates/ar-mesh" }
+ar-texture = { path = "crates/ar-texture" }
+ar-renderer = { path = "crates/ar-renderer" }
+ar-webxr = { path = "crates/ar-webxr" }
+ar-physics = { path = "crates/ar-physics" }
+ar-export = { path = "crates/ar-export" }
+ar-qrcode = { path = "crates/ar-qrcode" }
+ar-analytics = { path = "crates/ar-analytics" }

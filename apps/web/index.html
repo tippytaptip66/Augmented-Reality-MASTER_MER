@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AR Platform — Self-Hostable Rust AR Studio</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link data-trunk rel="rust" data-wasm-opt="z" />
+  </head>
+  <body>
+    <noscript>JavaScript and WebAssembly are required to run the Rust Leptos AR Studio.</noscript>
+    <script>
+      (function () {
+        var saved = localStorage.getItem("ar_theme") || "dark";
+        document.documentElement.setAttribute("data-theme", saved);
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+[package]
+name = "ar-qrcode"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ar-core = { workspace = true }
+qrcode = { workspace = true }
+rqrr = { workspace = true }
+image = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }

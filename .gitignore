@@ -1,0 +1,52 @@
+# Rust build artifacts
+/target/
+**/target/
+**/*.rs.bk
+*.pdb
+
+# Environment & local secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Local runtime storage & dev databases
+/data/
+/uploads/
+/storage/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Downloaded model weights & datasets (keep manifests/READMEs tracked)
+/models/segmentation/*.onnx
+/models/segmentation/*.safetensors
+/models/segmentation/*.mpk
+/models/depth/*.onnx
+/models/depth/*.safetensors
+/models/depth/*.mpk
+/models/feature-matching/*.onnx
+/models/feature-matching/*.safetensors
+/models/reconstruction/*.onnx
+/models/reconstruction/*.safetensors
+/models/face-tracking/*.onnx
+/models/face-tracking/*.task
+/datasets/*.zip
+/datasets/*.tar.gz
+/datasets/*.ply
+/datasets/*.spz
+/datasets/*.mp4
+
+# Frontend dist / trunk / pkg
+/apps/web/dist/
+/apps/web/pkg/
+/dist/
+node_modules/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,53 @@
+[package]
+name = "ar-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "ar_api"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ar-api"
+path = "src/main.rs"
+
+[dependencies]
+ar-core = { workspace = true }
+ar-auth = { workspace = true }
+ar-database = { workspace = true }
+ar-storage = { workspace = true }
+ar-jobs = { workspace = true }
+ar-inference = { workspace = true }
+ar-mesh = { workspace = true }
+ar-export = { workspace = true }
+ar-qrcode = { workspace = true }
+ar-analytics = { workspace = true }
+ar-webxr = { workspace = true }
+ar-worker = { path = "../worker" }
+axum = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+tower = { workspace = true }
+tower-http = { workspace = true }
+utoipa = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+futures = { workspace = true }
+async-stream = { workspace = true }
+bytes = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+dashmap = { workspace = true }
+
+[dev-dependencies]
+tower = { workspace = true }
+http-body-util = "0.1"
+hyper = "1"
+tempfile = "3"

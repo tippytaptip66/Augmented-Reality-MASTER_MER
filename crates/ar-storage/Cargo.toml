@@ -1,0 +1,22 @@
+[package]
+name = "ar-storage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ar-core = { workspace = true }
+async-trait = { workspace = true }
+bytes = { workspace = true }
+sha2 = { workspace = true }
+hmac = { workspace = true }
+hex = { workspace = true }
+subtle = { workspace = true }
+zip = { workspace = true }
+object_store = { workspace = true }
+tokio = { workspace = true }
+thiserror = { workspace = true }
+serde = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+tracing = { workspace = true }

@@ -1,0 +1,32 @@
+[package]
+name = "ar-renderer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+bevy-viewer = ["dep:bevy"]
+native-3dgs-viewer = ["dep:wgpu-3dgs-viewer"]
+
+[dependencies]
+ar-core = { workspace = true }
+ar-math = { workspace = true }
+ar-mesh = { workspace = true }
+glam = { workspace = true }
+wgpu = { workspace = true }
+bytemuck = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+raw-window-handle = { workspace = true }
+bevy = { workspace = true, optional = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+pollster = { workspace = true }
+wgpu-3dgs-viewer = { workspace = true, optional = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = { workspace = true }
+wasm-bindgen-futures = { workspace = true }
+web-sys = { workspace = true }

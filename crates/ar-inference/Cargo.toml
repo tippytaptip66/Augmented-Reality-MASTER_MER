@@ -1,0 +1,21 @@
+[package]
+name = "ar-inference"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ar-core = { workspace = true }
+async-trait = { workspace = true }
+ndarray = { workspace = true }
+safetensors = { workspace = true }
+burn = { workspace = true }
+candle-core = { workspace = true }
+candle-nn = { workspace = true }
+ort = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }

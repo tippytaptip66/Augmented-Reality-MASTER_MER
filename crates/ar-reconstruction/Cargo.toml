@@ -1,0 +1,23 @@
+[package]
+name = "ar-reconstruction"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ar-core = { workspace = true }
+ar-math = { workspace = true }
+ar-camera = { workspace = true }
+ar-vision = { workspace = true }
+ar-sfm = { workspace = true }
+ar-mvs = { workspace = true }
+ar-mesh = { workspace = true }
+ar-texture = { workspace = true }
+ar-gaussian-splat = { workspace = true }
+ar-export = { workspace = true }
+image = { workspace = true }
+rayon = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+tokio = { workspace = true }

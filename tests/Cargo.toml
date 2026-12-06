@@ -1,0 +1,26 @@
+[package]
+name = "ar-e2e-tests"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dev-dependencies]
+ar-core = { workspace = true }
+ar-database = { workspace = true }
+ar-storage = { workspace = true }
+ar-qrcode = { workspace = true }
+ar-mesh = { workspace = true }
+ar-export = { workspace = true }
+ar-api = { path = "../apps/api" }
+ar-worker = { path = "../apps/worker" }
+axum = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+reqwest = { workspace = true, features = ["multipart"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+image = { workspace = true }
+tempfile = "3"
+
+[lints]
+workspace = true

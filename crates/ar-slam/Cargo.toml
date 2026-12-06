@@ -1,0 +1,16 @@
+[package]
+name = "ar-slam"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ar-core = { workspace = true }
+ar-math = { workspace = true }
+ar-camera = { workspace = true }
+ar-vision = { workspace = true }
+glam = { workspace = true }
+nalgebra = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }

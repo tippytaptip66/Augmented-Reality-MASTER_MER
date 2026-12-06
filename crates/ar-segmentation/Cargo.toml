@@ -1,0 +1,18 @@
+[package]
+name = "ar-segmentation"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ar-core = { workspace = true }
+ar-inference = { workspace = true }
+ar-vision = { workspace = true }
+async-trait = { workspace = true }
+tokio = { workspace = true }
+image = { workspace = true }
+ndarray = { workspace = true }
+rayon = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
