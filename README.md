@@ -85,7 +85,7 @@ By default (see [.env.example](.env.example)), `ar-api` starts on `http://127.0.
 
 - **OpenAPI Spec**: `http://127.0.0.1:8080/api/v1/openapi.json`
 - **Interactive Docs**: `http://127.0.0.1:8080/docs`
-- **Health & Metrics**: `http://127.0.0.1:8080/healthz`, `http://127.0.0.1:8080/metrics`
+- **Health & Metrics**: `http://127.0.0.1:8080/health`, `http://127.0.0.1:8080/ready`, `http://127.0.0.1:8080/metrics`
 
 ### 2. Separate Worker Mode (Production / PostgreSQL + Redis + MinIO)
 ```powershell
