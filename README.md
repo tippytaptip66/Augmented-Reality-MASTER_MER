@@ -118,8 +118,8 @@ cargo run -p ar-cli -- models verify
 ### 4. WebAssembly Frontend Build (`apps/web`)
 ```powershell
 cargo check -p ar-web --target wasm32-unknown-unknown
-# With Trunk installed (serve with proxy to :8080 or build static bundle):
-# trunk build --release apps/web/index.html
+# With Trunk installed, run inside apps/web (outputs to apps/web/dist/ for ar-api to serve):
+# Push-Location apps\web; trunk build --release index.html; Pop-Location
 ```
 
 ---
